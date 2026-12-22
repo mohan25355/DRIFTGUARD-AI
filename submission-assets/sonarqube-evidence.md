@@ -7,21 +7,29 @@
 - **Visibility:** `public` (bound to GitHub `mohan25355/DRIFTGUARD-AI`, Automatic Analysis enabled)
 - **Auth Validation:** `HTTP 200 {"valid":true}` (token never printed or committed)
 
-## Baseline Analysis (`main` commit `31788b9`)
+## Before → After Verification on `main`
 
-- **CE Task ID:** `AaKcw_J2YLW8fkautVUP` (`status: SUCCESS`, `2026-12-22T08:00:17+0000`)
-- **Lines of Code (`ncloc`):** `5,200`
-- **Bugs:** `2`
-- **Vulnerabilities:** `8`
-- **Code Smells:** `5`
-- **Security Hotspots:** `0`
-- **Duplicated Lines Density:** `0.8%`
-- **Quality Gate (`branch=main`):** `NONE` (initial baseline scan; transitions to `OK`/`ERROR` on follow-up analysis after repairs are pushed)
+| Metric | Baseline (`31788b9`, `AaKcw_J2YLW8fkautVUP`) | Final (`65feb10`, `AaKdjDss9Ao4F0tsd6DB`) |
+| --- | --- | --- |
+| **Quality Gate (`branch=main`)** | `NONE` | **`OK` (PASSED — 5/5 conditions green)** |
+| **Open Issues Total** | `15` | **`1`** (−93.3%) |
+| **Bugs** | `2` | **`0`** (`bestValue: true`) |
+| **Vulnerabilities** | `8` | **`0`** (`bestValue: true`) |
+| **Security Hotspots** | `0` | **`0`** (`bestValue: true`) |
+| **Code Smells** | `5` | **`1`** (`typescript:S2310`, `src/api-drift/consumers.ts:64`) |
+| **Duplicated Lines Density** | `0.8%` | `0.8%` (`0.0%` on new code) |
+| **Lines of Code (`ncloc`)** | `5,200` | `5,276` |
 
-## Real Open Issues Retrieved by Scout (`15` total)
+## Quality Gate Conditions (`AaKdjDss9Ao4F0tsd6DB`, `2026-12-22T11:39:02+0000`)
 
-- **2 SAFE (`typescript:S2871`):** `src/omega/state-store.ts:99`, `src/sonarqube/client.ts:164`
-- **5 MODERATE (`typescript:S8786`):** `src/api-drift/consumers.ts:46-47`, `src/config/env.ts:126`, `src/sonarqube/client.ts:188`, `src/security/guard.ts:61`
-- **8 HIGH (Escalated):** `src/server/api.ts:16` (`typescript:S5122` CORS), 5× `typescript:S4036` (`PATH` lookup), `.github/workflows/sonarcloud.yml:32` (`githubactions:S6505`), `.github/workflows/sonarcloud.yml:51` (`githubactions:S7637`)
+- `new_reliability_rating`: **`1` (A)** — `OK`
+- `new_security_rating`: **`1` (A)** — `OK`
+- `new_maintainability_rating`: **`1` (A)** — `OK`
+- `new_duplicated_lines_density`: **`0.0%`** (threshold `≤ 3%`) — `OK`
+- `new_security_hotspots_reviewed`: **`100.0%`** — `OK`
 
-*(Update this file after pushing approved Tirion repairs to `main` and recording the follow-up Quality Gate.)*
+## Live Transition Captured During 6-Hour Omega Run
+
+The running unattended Night Shift daemon (`runs/night-shift-2026-12-22T08-36-23-528Z.jsonl`) observed this transition live with zero restarts:
+- First `31` SonarCloud fetches: `15` open issues, Quality Gate `NONE` (Guardian honestly stayed fail-closed for `30` checks)
+- Next `33` SonarCloud fetches: `1` open issue, Quality Gate `OK` (Guardian automatically flipped to `30` overall `PASSED` checks!)
