@@ -9,6 +9,7 @@ import { DurableStateStore } from "../omega/state-store.js";
 import { runDriftGuardSession } from "../omega/scheduler.js";
 import { executePullThePlugTest, runCrashTestChild } from "../omega/crash-test.js";
 import { buildMorningReport, writeMorningReportFiles } from "../reporting/morning-report.js";
+import { resolveGitBinary } from "../security/guard.js";
 import { startDashboardServer } from "../server/api.js";
 import type { DoctorCheck } from "../types/index.js";
 
@@ -25,8 +26,9 @@ async function runDoctor() {
     workspaceRoot: config.workspaceRoot
   }).getStatus();
 
-  const gitCheck = spawnSync("git", ["--version"], { encoding: "utf8" });
-  const branchCheck = spawnSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
+  const gitBin = resolveGitBinary();
+  const gitCheck = spawnSync(gitBin, ["--version"], { encoding: "utf8" });
+  const branchCheck = spawnSync(gitBin, ["rev-parse", "--abbrev-ref", "HEAD"], {
     cwd: config.workspaceRoot,
     encoding: "utf8"
   });

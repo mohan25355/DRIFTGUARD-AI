@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import type { PullRequestRecord, RiskLevel } from "../types/index.js";
-import { assertBranchNotProtected, isValidBranchName, sanitizeTaskSlug } from "../security/guard.js";
+import { assertBranchNotProtected, isValidBranchName, resolveGitBinary, sanitizeTaskSlug } from "../security/guard.js";
 
 export interface GitHubClientOptions {
   token: string;
@@ -45,7 +45,7 @@ export class GitHubClient {
   }
 
   getCurrentBranch(): string {
-    const res = spawnSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], {
+    const res = spawnSync(resolveGitBinary(), ["rev-parse", "--abbrev-ref", "HEAD"], {
       cwd: this.workspaceRoot,
       encoding: "utf8",
       timeout: 5_000
@@ -59,7 +59,7 @@ export class GitHubClient {
     if (!isValidBranchName(branch)) {
       throw new Error(`Invalid branch name: ${branch}`);
     }
-    const checkout = spawnSync("git", ["checkout", "-B", branch], {
+    const checkout = spawnSync(resolveGitBinary(), ["checkout", "-B", branch], {
       cwd: this.workspaceRoot,
       encoding: "utf8",
       timeout: 15_000

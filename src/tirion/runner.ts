@@ -2,7 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { PrioritizedCandidate, TirionExecutionResult } from "../types/index.js";
-import { clampTimeoutMs } from "../security/guard.js";
+import { clampTimeoutMs, resolveGitBinary } from "../security/guard.js";
 
 export interface TirionRunnerOptions {
   bin?: string;
@@ -61,7 +61,7 @@ export function getTirionVersion(configuredBin = "tirion"): string | null {
 }
 
 function getChangedFiles(workspaceRoot: string): string[] {
-  const res = spawnSync("git", ["status", "--porcelain"], {
+  const res = spawnSync(resolveGitBinary(), ["status", "--porcelain"], {
     cwd: workspaceRoot,
     encoding: "utf8",
     timeout: 10_000
@@ -87,10 +87,10 @@ export function buildRepairPrompt(candidate: PrioritizedCandidate, branch: strin
     `Message: ${issue.message}`,
     ``,
     `Instructions:`,
-    `1. Inspect ${issue.filePath} and any directly related tests.`,
-    `2. Apply the minimal safe repair that resolves rule ${issue.rule} without changing unrelated behavior.`,
-    `3. Add or update focused unit/regression tests covering the fix.`,
-    `4. Do not commit secrets, modify .env, or touch protected branches.`,
+    `1. Inspect ${issue.filePath} and any directly related test file.`,
+    `2. Apply ONLY the minimal safe repair that resolves rule ${issue.rule} without changing unrelated behavior.`,
+    `3. Do NOT run full npm test suites inside the shell sandbox; Guardian runs full typecheck/lint/build/tests externally after you finish.`,
+    `4. Do not commit secrets, modify .env, run git commit/push, or touch protected branches.`,
     `5. Summarize the exact files changed and reasoning.`
   ].join("\n");
 }
@@ -141,6 +141,7 @@ export class TirionRunner {
       this.workspaceRoot,
       "--mode",
       effectiveMode,
+      ...(effectiveMode === "build" ? ["--access", "workspace"] : []),
       "--timeout",
       String(timeoutSec),
       "--prompt-permission-mode",

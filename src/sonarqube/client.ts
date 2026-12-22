@@ -185,12 +185,12 @@ export class SonarQubeClient {
   private readonly timeoutMs: number;
 
   constructor(options: SonarClientOptions) {
-	let host = options.hostUrl;
-	while (host.endsWith("/")) {
-		host = host.slice(0, -1);
-	}
-	this.hostUrl = host;
-	this.organization = options.organization;
+    let host = options.hostUrl;
+    while (host.endsWith("/")) {
+      host = host.slice(0, -1);
+    }
+    this.hostUrl = host;
+    this.organization = options.organization;
     this.projectKey = options.projectKey;
     this.token = options.token;
     this.branch = options.branch;

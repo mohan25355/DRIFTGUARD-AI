@@ -1,5 +1,24 @@
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
+
+const FIXED_GIT_PATHS =
+  process.platform === "win32"
+    ? [
+        "C:\\Program Files\\Git\\cmd\\git.exe",
+        "C:\\Program Files\\Git\\bin\\git.exe",
+        "C:\\Program Files (x86)\\Git\\cmd\\git.exe"
+      ]
+    : ["/usr/bin/git", "/usr/local/bin/git", "/opt/homebrew/bin/git"];
+
+export function resolveGitBinary(): string {
+  for (const candidate of FIXED_GIT_PATHS) {
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return "git";
+}
 
 export class SecurityViolationError extends Error {
   constructor(message: string) {

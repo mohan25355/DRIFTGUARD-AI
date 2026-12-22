@@ -13,7 +13,24 @@ import type { MorningReport, SonarIssue } from "../types/index.js";
 
 export function createApiApp(config: DriftGuardConfig) {
   const app = express();
-  app.use(cors());
+  const allowedOrigins = new Set([
+    `http://127.0.0.1:${config.port}`,
+    `http://localhost:${config.port}`,
+    "http://127.0.0.1:5173",
+    "http://localhost:5173"
+  ]);
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.has(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
+      methods: ["GET"]
+    })
+  );
   app.use(express.json());
 
   const stateStore = new DurableStateStore(config.stateDir);

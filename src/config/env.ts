@@ -50,8 +50,8 @@ const envSchema = z.object({
 
   TIRION_BIN: z.string().default("tirion"),
   TIRION_TIMEOUT_SECONDS: intFromEnv(240, 15, 1800),
-  TIRION_MODE: z.string().default("code"),
-  TIRION_PERMISSION_MODE: z.string().default("fail-on-ask"),
+  TIRION_MODE: z.enum(["ask", "plan", "build", "orchestrate", "freehand"]).default("build"),
+  TIRION_PERMISSION_MODE: z.enum(["fail-on-ask", "allow-and-record", "auto-approve-ask"]).default("allow-and-record"),
   TIRION_ENABLE_WRITES: boolFromEnv(false),
 
   OMEGA_LIVE_MODEL: z.string().default(""),
