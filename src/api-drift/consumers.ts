@@ -39,34 +39,43 @@ function walkFiles(rootDir: string): string[] {
   return results;
 }
 
+export function normalizeApiPath(path: string): string {
+  let normalized = "";
+  let remaining = path;
+
+  while (true) {
+    const open = remaining.indexOf("{");
+    if (open === -1) {
+      normalized += remaining;
+      break;
+    }
+
+    // Keep everything before the '{'.
+    normalized += remaining.slice(0, open);
+
+    const close = remaining.indexOf("}", open + 1);
+    if (close === -1) {
+      // No closing brace: keep the rest of the string as-is.
+      normalized += remaining.slice(open);
+      break;
+    }
+
+    // Skip the entire "{...}" segment.
+    remaining = remaining.slice(close + 1);
+  }
+
+  let end = normalized.length;
+  while (end > 0 && normalized[end - 1] === "/") {
+    end -= 1;
+  }
+  return normalized.slice(0, end);
+}
+
 function buildNeedles(change: ApiDriftChange): { token: string; reason: string }[] {
   const needles: { token: string; reason: string }[] = [];
 
   if (change.kind === "endpoint_removed" || change.kind === "method_removed" || change.kind === "required_param_added") {
-    let normalizedPath = "";
-    for (let i = 0; i < change.path.length; i++) {
-      const ch = change.path[i];
-      if (ch !== "{") {
-        normalizedPath += ch;
-        continue;
-      }
-
-      // Skip until the next closing brace.
-      let j = i + 1;
-      while (j < change.path.length && change.path[j] !== "}") j++;
-      if (j >= change.path.length) {
-        // No closing brace; keep '{' as-is.
-        normalizedPath += "{";
-        continue;
-      }
-
-      // Move past the closing brace.
-      i = j;
-    }
-    let cleanPath = normalizedPath;
-    let end = cleanPath.length;
-    while (end > 0 && cleanPath[end - 1] === "/") end--;
-    cleanPath = cleanPath.slice(0, end);
+    const cleanPath = normalizeApiPath(change.path);
     if (cleanPath.length >= 3) {
       needles.push({
         token: cleanPath,
