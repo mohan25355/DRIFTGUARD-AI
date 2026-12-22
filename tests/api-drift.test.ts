@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { compareOpenApiSpecs, loadOpenApiFile } from "../src/api-drift/comparator.js";
-import { findAffectedConsumers } from "../src/api-drift/consumers.js";
+import { findAffectedConsumers, normalizeApiPath } from "../src/api-drift/consumers.js";
 import { runApiDriftAnalysis } from "../src/api-drift/test-generator.js";
 
 const tempDirs: string[] = [];
@@ -54,5 +54,13 @@ describe("API Drift Intelligence", () => {
     const generated = readFileSync(outTest, "utf8");
     expect(generated).toContain("API Contract Drift Regression Guard");
     expect(generated).toContain(`toBe(${report.breakingChanges})`);
+  });
+
+  it("normalizes API paths linearly without regex or for-loop index mutation", () => {
+    expect(normalizeApiPath("/users/{id}")).toBe("/users");
+    expect(normalizeApiPath("/users/{userId}/posts/{postId}")).toBe("/users//posts");
+    expect(normalizeApiPath("/users/{id")).toBe("/users/{id");
+    expect(normalizeApiPath("/users/profile")).toBe("/users/profile");
+    expect(normalizeApiPath("")).toBe("");
   });
 });

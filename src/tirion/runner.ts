@@ -60,6 +60,15 @@ export function getTirionVersion(configuredBin = "tirion"): string | null {
   return (result.stdout || result.stderr).trim().split(/\r?\n/)[0] || "installed";
 }
 
+export function parsePorcelainChangedFiles(stdout: string): string[] {
+  if (!stdout) return [];
+  return stdout
+    .split(/\r?\n/)
+    .filter((line) => line.length >= 4 && line.trim().length > 0)
+    .map((line) => line.slice(3).trim())
+    .filter(Boolean);
+}
+
 function getChangedFiles(workspaceRoot: string): string[] {
   const res = spawnSync(resolveGitBinary(), ["status", "--porcelain"], {
     cwd: workspaceRoot,
@@ -67,11 +76,7 @@ function getChangedFiles(workspaceRoot: string): string[] {
     timeout: 10_000
   });
   if (res.status !== 0 || !res.stdout) return [];
-  return res.stdout
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => line.slice(3).trim());
+  return parsePorcelainChangedFiles(res.stdout);
 }
 
 export function buildRepairPrompt(candidate: PrioritizedCandidate, branch: string): string {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TirionRunner, buildRepairPrompt } from "../src/tirion/runner.js";
+import { TirionRunner, buildRepairPrompt, parsePorcelainChangedFiles } from "../src/tirion/runner.js";
 import type { PrioritizedCandidate } from "../src/types/index.js";
 
 const candidate: PrioritizedCandidate = {
@@ -47,5 +47,21 @@ describe("TirionRunner", () => {
     const res = await runner.runPrompt("test");
     expect(res.executed).toBe(false);
     expect(res.error).toMatch(/not installed|not found/i);
+  });
+
+  it("preserves full paths when parsing git status --porcelain lines", () => {
+    const sample = [
+      " M src/api-drift/consumers.ts",
+      "M  src/tirion/runner.ts",
+      "?? tests/api-drift.test.ts",
+      "A  src/omega/workflow.ts",
+      ""
+    ].join("\n");
+    expect(parsePorcelainChangedFiles(sample)).toEqual([
+      "src/api-drift/consumers.ts",
+      "src/tirion/runner.ts",
+      "tests/api-drift.test.ts",
+      "src/omega/workflow.ts"
+    ]);
   });
 });
