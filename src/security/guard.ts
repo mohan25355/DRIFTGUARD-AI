@@ -1,5 +1,24 @@
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
+
+const FIXED_GIT_PATHS =
+  process.platform === "win32"
+    ? [
+        "C:\\Program Files\\Git\\cmd\\git.exe",
+        "C:\\Program Files\\Git\\bin\\git.exe",
+        "C:\\Program Files (x86)\\Git\\cmd\\git.exe"
+      ]
+    : ["/usr/bin/git", "/usr/local/bin/git", "/opt/homebrew/bin/git"];
+
+export function resolveGitBinary(): string {
+  for (const candidate of FIXED_GIT_PATHS) {
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return "git";
+}
 
 export class SecurityViolationError extends Error {
   constructor(message: string) {
@@ -55,11 +74,19 @@ export function isValidBranchName(branch: string): boolean {
 }
 
 export function sanitizeTaskSlug(input: string): string {
-  const slug = input
+  let slug = input
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
+    .replace(/[^a-z0-9]+/g, "-");
+
+  // Strip leading/trailing dashes without using regex alternation/backtracking.
+  while (slug.startsWith("-")) {
+    slug = slug.slice(1);
+  }
+  while (slug.endsWith("-")) {
+    slug = slug.slice(0, -1);
+  }
+
+  slug = slug.slice(0, 48);
   return slug || "task";
 }
 

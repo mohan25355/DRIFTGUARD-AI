@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { AgentRole, AuditEvent } from "../types/index.js";
 
@@ -109,10 +109,20 @@ export function listRunLogs(runsDir: string): { runId: string; path: string }[] 
   if (!existsSync(runsDir)) return [];
   return readdirSync(runsDir)
     .filter((f) => f.endsWith(".jsonl"))
-    .sort()
-    .reverse()
-    .map((f) => ({
-      runId: f.slice(0, -6),
-      path: join(runsDir, f)
-    }));
+    .map((f) => {
+      const fullPath = join(runsDir, f);
+      let mtimeMs = 0;
+      try {
+        mtimeMs = statSync(fullPath).mtimeMs;
+      } catch {
+        mtimeMs = 0;
+      }
+      return {
+        runId: f.slice(0, -6),
+        path: fullPath,
+        mtimeMs
+      };
+    })
+    .sort((a, b) => b.mtimeMs - a.mtimeMs || b.runId.localeCompare(a.runId))
+    .map(({ runId, path }) => ({ runId, path }));
 }

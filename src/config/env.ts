@@ -50,8 +50,8 @@ const envSchema = z.object({
 
   TIRION_BIN: z.string().default("tirion"),
   TIRION_TIMEOUT_SECONDS: intFromEnv(240, 15, 1800),
-  TIRION_MODE: z.string().default("code"),
-  TIRION_PERMISSION_MODE: z.string().default("fail-on-ask"),
+  TIRION_MODE: z.enum(["ask", "plan", "build", "orchestrate", "freehand"]).default("build"),
+  TIRION_PERMISSION_MODE: z.enum(["fail-on-ask", "allow-and-record", "auto-approve-ask"]).default("allow-and-record"),
   TIRION_ENABLE_WRITES: boolFromEnv(false),
 
   OMEGA_LIVE_MODEL: z.string().default(""),
@@ -123,7 +123,10 @@ export interface DriftGuardConfig {
 export function loadConfig(rawEnv: NodeJS.ProcessEnv = process.env): DriftGuardConfig {
   const parsed = envSchema.parse(rawEnv);
   const workspaceRoot = resolve(parsed.DRIFTGUARD_WORKSPACE);
-  const hostUrl = parsed.SONAR_HOST_URL.replace(/\/+$/, "");
+  let hostUrl = parsed.SONAR_HOST_URL;
+  while (hostUrl.endsWith("/")) {
+    hostUrl = hostUrl.slice(0, -1);
+  }
   const protectedBranches = parsed.DRIFTGUARD_PROTECTED_BRANCHES.split(",")
     .map((b) => b.trim())
     .filter(Boolean);
