@@ -43,8 +43,30 @@ function buildNeedles(change: ApiDriftChange): { token: string; reason: string }
   const needles: { token: string; reason: string }[] = [];
 
   if (change.kind === "endpoint_removed" || change.kind === "method_removed" || change.kind === "required_param_added") {
-    const normalizedPath = change.path.replace(/\{[^}]+\}/g, "");
-    const cleanPath = normalizedPath.replace(/\/+$/, "");
+    let normalizedPath = "";
+    for (let i = 0; i < change.path.length; i++) {
+      const ch = change.path[i];
+      if (ch !== "{") {
+        normalizedPath += ch;
+        continue;
+      }
+
+      // Skip until the next closing brace.
+      let j = i + 1;
+      while (j < change.path.length && change.path[j] !== "}") j++;
+      if (j >= change.path.length) {
+        // No closing brace; keep '{' as-is.
+        normalizedPath += "{";
+        continue;
+      }
+
+      // Move past the closing brace.
+      i = j;
+    }
+    let cleanPath = normalizedPath;
+    let end = cleanPath.length;
+    while (end > 0 && cleanPath[end - 1] === "/") end--;
+    cleanPath = cleanPath.slice(0, end);
     if (cleanPath.length >= 3) {
       needles.push({
         token: cleanPath,

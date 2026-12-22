@@ -96,7 +96,7 @@ export class DurableStateStore {
   markKeyCompleted(idempotencyKey: string): void {
     const keys = this.readCompletedKeys();
     keys.add(idempotencyKey);
-    atomicWriteJson(this.completedKeysFile, Array.from(keys).sort());
+    atomicWriteJson(this.completedKeysFile, Array.from(keys).sort((a, b) => a.localeCompare(b)));
   }
 
   hasCompletedKey(idempotencyKey: string): boolean {

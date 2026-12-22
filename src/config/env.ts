@@ -123,7 +123,10 @@ export interface DriftGuardConfig {
 export function loadConfig(rawEnv: NodeJS.ProcessEnv = process.env): DriftGuardConfig {
   const parsed = envSchema.parse(rawEnv);
   const workspaceRoot = resolve(parsed.DRIFTGUARD_WORKSPACE);
-  const hostUrl = parsed.SONAR_HOST_URL.replace(/\/+$/, "");
+  let hostUrl = parsed.SONAR_HOST_URL;
+  while (hostUrl.endsWith("/")) {
+    hostUrl = hostUrl.slice(0, -1);
+  }
   const protectedBranches = parsed.DRIFTGUARD_PROTECTED_BRANCHES.split(",")
     .map((b) => b.trim())
     .filter(Boolean);

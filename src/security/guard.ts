@@ -55,11 +55,19 @@ export function isValidBranchName(branch: string): boolean {
 }
 
 export function sanitizeTaskSlug(input: string): string {
-  const slug = input
+  let slug = input
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
+    .replace(/[^a-z0-9]+/g, "-");
+
+  // Strip leading/trailing dashes without using regex alternation/backtracking.
+  while (slug.startsWith("-")) {
+    slug = slug.slice(1);
+  }
+  while (slug.endsWith("-")) {
+    slug = slug.slice(0, -1);
+  }
+
+  slug = slug.slice(0, 48);
   return slug || "task";
 }
 
