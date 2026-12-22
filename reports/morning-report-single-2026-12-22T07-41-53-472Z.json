@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-12-22T07:41:54.102Z",
+  "runId": "single-2026-12-22T07-41-53-472Z",
+  "team": "EAGLES EYE (MOHANASUNDARAM B, SELVADHARSHINI K)",
+  "product": "DRIFTGUARD AI",
+  "tagline": "Your code works while you sleep. We make sure it still works when you wake up.",
+  "startedAt": "2026-12-22T07:41:53.473Z",
+  "endedAt": "2026-12-22T07:41:54.100Z",
+  "durationMs": 627,
+  "durationHuman": "0h 00m 00s",
+  "status": "completed",
+  "metrics": {
+    "issuesDetected": 0,
+    "fixesAttempted": 0,
+    "fixesVerified": 0,
+    "failedTasks": 0,
+    "blockedTasks": 0,
+    "awaitingApproval": 0,
+    "pullRequestsCreated": 0,
+    "recoveryEvents": 0
+  },
+  "qualityGate": {
+    "status": "UNCONFIGURED",
+    "projectKey": "unconfigured",
+    "branch": "main",
+    "conditions": [],
+    "checkedAt": "2026-12-22T07:41:54.038Z",
+    "error": "Set SONAR_PROJECT_KEY and SONAR_TOKEN in .env to connect SonarQube Cloud."
+  },
+  "completedTasks": [],
+  "blockedTasks": [],
+  "pendingApprovals": [],
+  "pullRequests": [],
+  "apiDriftSummary": {
+    "totalChanges": 8,
+    "breakingChanges": 7,
+    "affectedConsumers": 90
+  },
+  "estimatedCostUsd": null,
+  "costNote": "No paid cloud LLM API invoked by Omega runtime in deterministic local mode.",
+  "evidenceLogPath": "C:\\Users\\HP\\OneDrive\\Desktop\\DRIFTGUARD AI\\runs\\single-2026-12-22T07-41-53-472Z.jsonl",
+  "nextActions": [
+    "Configure SONAR_PROJECT_KEY, SONAR_ORGANIZATION, and SONAR_TOKEN to enable live SonarQube Cloud analysis.",
+    "Review 7 breaking OpenAPI drift change(s) affecting 90 consumer location(s)."
+  ]
+}

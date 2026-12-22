@@ -1,0 +1,56 @@
+{
+  "name": "driftguard-ai",
+  "version": "0.1.0",
+  "description": "DRIFTGUARD AI — Autonomous Overnight Software Reliability Engineer powered by Sonar Tirion, SonarQube Cloud, and Future AGI Omega.",
+  "type": "module",
+  "license": "MIT",
+  "author": "EAGLES EYE (MOHANASUNDARAM B, SELVADHARSHINI K)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mohan25355/DRIFTGUARD-AI.git"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:dashboard": "npm --prefix dashboard run build",
+    "build:all": "npm run build && npm run build:dashboard",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "driftguard": "tsx src/cli/index.ts",
+    "doctor": "tsx src/cli/index.ts doctor",
+    "scout": "tsx src/cli/index.ts scout",
+    "run:once": "tsx src/cli/index.ts run-once",
+    "night-shift": "tsx src/cli/index.ts night-shift",
+    "resume": "tsx src/cli/index.ts resume",
+    "crash-test": "tsx src/cli/index.ts crash-test",
+    "report": "tsx src/cli/index.ts report",
+    "api-drift": "tsx src/cli/index.ts api-drift",
+    "serve": "tsx src/cli/index.ts serve"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-memory": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.13.10",
+    "@vitest/coverage-v8": "^3.0.9",
+    "eslint": "^9.22.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.9"
+  }
+}

@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+dashboard/node_modules/
+
+# Build output
+dist/
+dashboard/dist/
+coverage/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Private runtime checkpoints & lock files
+.driftguard/
+.scannerwork/
+*.tmp
+*.pid
+
+# Local demo raw captures (keep curated demo.mp4 and scripts)
+demo/raw/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
